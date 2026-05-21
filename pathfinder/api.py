@@ -324,6 +324,9 @@ def append_token_usage(token_in, token_out, model, file_name, openrouter=False):
     elif "qwen/qwen3-235b-a22b" in model:
         cost_in = token_in * 0.1 / 1e6
         cost_out = token_out * 0.1 / 1e6
+    elif "qwen/qwen3-32b" in model:
+        cost_in = token_in * 0.1 / 1e6
+        cost_out = token_out * 0.3 / 1e6
     elif "anthropic/claude-3.7-sonnet" in model:
         cost_in = token_in * 3 / 1e6
         cost_out = token_out * 15 / 1e6
@@ -331,7 +334,12 @@ def append_token_usage(token_in, token_out, model, file_name, openrouter=False):
         cost_in = token_in * 0.1 / 1e6
         cost_out = token_out * 0.25 / 1e6
     else:
-        raise ValueError(f"Model {model} not supported")
+        logger.warning(
+            f"Model {model} has no hardcoded price in pathfinder.api.append_token_usage; "
+            "logging tokens but reporting zero cost."
+        )
+        cost_in = 0.0
+        cost_out = 0.0
 
     new_entry = {
         "model": model,
